@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À vous de trancher ! — Défense ou Recours</title>
+<style>
+:root{color-scheme:light;--ink:#000000;--muted:#444444;--line:#dddddd;--brand:#1616ba;--blue:#1616ba;--blue-bg:#eeeeff;--black:#000000;--black-bg:#f3f3f3;--bg:#f7f7f9;--shadow:0 12px 30px #00000012;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #1616ba;outline-offset:4px}button:disabled{cursor:default}
+[hidden]{display:none!important}
+.app{width:min(1200px,100%);margin:0 auto;padding:24px clamp(16px,4vw,48px)}
+header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:0}
+
+
+.restart{background:none;border:1px solid #cccccc;border-radius:9px;padding:8px 13px;font-size:14px;font-weight:650;color:#000000}
+.restart:hover{background:white}
+.hero{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:22px 0 16px}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.04;letter-spacing:-1.6px;margin:0 0 9px}p{margin:0;line-height:1.55}.subtitle{color:var(--muted);max-width:740px;font-size:16px}
+.score{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:15px}.score strong{font-size:25px;color:var(--brand);font-variant-numeric:tabular-nums}
+.progressrow{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px;font-weight:650;margin-bottom:17px}
+.track{height:8px;background:#dddddd;border-radius:10px;overflow:hidden;flex:1}
+.fill{background:var(--brand);height:100%;width:0;transition:width .25s ease}
+.board{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,3vw,26px);display:grid;grid-template-columns:1fr 1.48fr 1fr;gap:clamp(12px,2.4vw,24px);align-items:stretch}
+.dossier{touch-action:none;user-select:none;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:240px;padding:20px 20px 18px;background:#ffffff;border:1px solid #1616ba;border-radius:14px;cursor:grab;box-shadow:0 5px 12px #1616ba10;grid-column:2;grid-row:1}
+.dossier:active{cursor:grabbing}.dossier.dragging{opacity:.42}
+.foldertab{background:#1616ba;color:#ffffff;border-radius:7px 7px 0 0;height:22px;width:86px;position:absolute;top:-11px;left:15px;display:flex;align-items:center;padding:0 9px;font-size:11px;font-weight:750;letter-spacing:.5px}
+.casehead{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;color:#1616ba;margin-bottom:13px}
+.docicon{width:26px;height:32px;position:relative;background:white;border:1.5px solid #1616ba;border-radius:4px;flex:none}
+.docicon:before,.docicon:after{content:"";position:absolute;left:5px;right:5px;height:2px;background:#1616ba;top:11px;box-shadow:0 6px 0 #1616ba}
+.docicon:after{top:23px;right:10px;box-shadow:none}
+.case-title{font-size:19px;line-height:1.3;letter-spacing:-.3px;margin:0 0 9px;font-weight:800}
+.case-text{font-size:17px;line-height:1.48}.draglabel{margin-top:17px;font-size:13px;color:#444444;display:flex;align-items:center;gap:6px;font-weight:650}
+.grip{font-size:19px;line-height:1;letter-spacing:-2px}
+.zone{position:relative;text-align:center;border:2px dashed;border-radius:15px;padding:17px 13px 15px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;gap:10px;transition:background .15s,transform .15s,border .15s}
+.zone[data-kind="defense"]{grid-column:1;grid-row:1;color:var(--blue);background:var(--blue-bg);border-color:#1616ba}
+.zone[data-kind="recours"]{grid-column:3;grid-row:1;color:var(--black);background:var(--black-bg);border-color:#000000}
+.zone:hover:not(:disabled),.zone.over{transform:translateY(-3px);border-style:solid;box-shadow:0 5px 14px #00000016}
+.zone.over{outline:3px solid currentColor;outline-offset:2px}
+.tray{height:40px;width:60px;border:2px solid currentColor;border-radius:5px 5px 9px 9px;position:relative;margin:6px 0 3px;opacity:.85}
+.tray:after{content:"";position:absolute;top:-12px;left:8px;right:8px;height:29px;border:2px solid currentColor;border-radius:4px;background:var(--blue-bg);transform:rotate(-8deg)}
+.zone[data-kind="recours"] .tray:after{background:var(--black-bg);transform:rotate(8deg)}
+.tray:before{content:"";position:absolute;z-index:2;left:-2px;right:-2px;top:17px;bottom:-2px;background:inherit;border:2px solid currentColor;border-radius:0 0 8px 8px;background:var(--blue-bg)}
+.zone[data-kind="recours"] .tray:before{background:var(--black-bg)}
+.zone .zone-title{font-weight:800;margin:0;font-size:clamp(20px,2.3vw,28px);letter-spacing:-.55px}
+.zone .zone-desc{max-width:220px;color:inherit;font-size:15px;line-height:1.35}
+.zone .drop-caption{font-size:12px;font-weight:750;padding:6px 10px;border:1px solid currentColor;border-radius:7px;margin-top:3px}
+.zone:disabled{opacity:.75}.zone.correct{border-style:solid;outline:3px solid #1616ba;outline-offset:2px;opacity:1}
+.feedback{margin-top:14px;padding:13px 17px;border-radius:12px;min-height:83px;display:flex;gap:16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line)}
+.feedback[data-state="ok"]{background:#eeeeff;border-color:#1616ba;border-left:5px solid #1616ba}.feedback[data-state="retry"]{background:#f5f5f5;border-color:#000000;border-left:5px solid #000000}
+.feedback strong{display:block;font-size:16px;margin-bottom:4px}
+.feedback p{font-size:15px;color:#333333;line-height:1.4}.feedback .msg{flex:1}
+.next,.primary{background:var(--brand);color:white;border:0;border-radius:10px;font-weight:750;padding:13px 18px;white-space:nowrap}.next:hover,.primary:hover{background:#000000}
+.footer{color:#555555;font-size:12px;margin:13px 2px 0;line-height:1.4}
+.result{padding:36px 25px;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);text-align:center}
+.result .result-icon{font-size:39px;margin-bottom:12px}.result h2{font-size:30px;margin:0 0 12px}.bigscore{font-size:56px;font-weight:850;letter-spacing:-3px;color:var(--brand);margin:12px 0 0}.resultdesc{color:var(--muted);margin:5px 0 22px}
+.recap{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px auto;max-width:680px;text-align:left}.recap>div{border-radius:13px;padding:15px 18px}.recap .defense{background:var(--blue-bg);color:var(--blue)}.recap .recours{background:var(--black-bg);color:var(--black)}.recap h3{margin:0 0 7px;font-size:18px}.recap p{font-size:15px}
+.result .primary{margin-top:18px}.ghost{position:fixed;pointer-events:none;z-index:99;max-width:310px;min-height:0;box-shadow:0 15px 35px #00000035;transform:rotate(-3deg);opacity:.97}.ghost .draglabel{display:none}
+@media(min-width:850px) and (max-height:680px){.app{padding-top:14px;padding-bottom:10px}header{padding-bottom:0}.hero{margin:13px 0 12px}h1{font-size:30px}.board{padding:16px}.zone,.dossier{min-height:195px}.dossier{padding:14px}.case-text{font-size:16px}.case-title{font-size:17px}.draglabel{margin-top:10px}.progressrow{margin-bottom:13px}.feedback{min-height:70px;margin-top:11px}.footer{margin-top:8px}}
+@media(max-width:720px){.app{padding:16px}.hero{align-items:flex-start;gap:10px}.subtitle{font-size:14px}.score{flex-direction:column;align-items:flex-end;gap:1px;font-size:12px}.score strong{font-size:21px}.board{grid-template-columns:1fr 1fr;gap:14px;padding:17px}.dossier{grid-column:1/3;grid-row:1;min-height:170px;padding:16px}.zone[data-kind="defense"]{grid-column:1;grid-row:2}.zone[data-kind="recours"]{grid-column:2;grid-row:2}.zone{min-height:164px;padding:11px 8px;gap:6px}.tray{height:32px;width:48px;transform:scale(.85);margin:0}.zone .zone-desc{font-size:13px}.zone .zone-title{font-weight:800;font-size:22px}.case-text{font-size:16px}.feedback{align-items:stretch;flex-direction:column;gap:10px}.next{align-self:flex-end}.recap{grid-template-columns:1fr}.result{padding:25px 15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <button class="restart" id="restart" type="button" aria-label="Recommencer l’activité">Recommencer</button>
+</header>
+<section id="game">
+  <div class="hero"><div><h1>À vous de trancher !</h1><p class="subtitle">Classez chaque dossier client : faites-le glisser dans la bonne bannette ou cliquez sur une catégorie.</p></div><div class="score"><span>Score</span><strong id="score">0/12</strong></div></div>
+  <div class="progressrow"><span id="counter">Dossier 1 sur 12</span><div class="track" role="progressbar" aria-label="Dossiers traités" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="fill" class="fill"></div></div><span id="treated">0 traité</span></div>
+  <div class="board">
+    <button class="zone" type="button" data-kind="defense" aria-label="Classer dans Défense">
+      <span class="tray" aria-hidden="true"></span><span class="zone-title">Défense</span><span class="zone-desc">Le professionnel est mis en cause.</span><span class="drop-caption">Déposer ou cliquer</span>
+    </button>
+    <div class="dossier" id="dossier" aria-label="Dossier à classer">
+      <div class="foldertab">DOSSIER</div><div class="casehead"><span class="docicon" aria-hidden="true"></span><span id="case-number">DOSSIER CLIENT 01</span></div>
+      <h2 class="case-title" id="case-title"></h2><p class="case-text" id="case-text"></p>
+      <div class="draglabel" aria-hidden="true"><span class="grip">⠿</span> Glissez le dossier</div>
+    </div>
+    <button class="zone" type="button" data-kind="recours" aria-label="Classer dans Recours">
+      <span class="tray" aria-hidden="true"></span><span class="zone-title">Recours</span><span class="zone-desc">Le professionnel fait valoir ses droits.</span><span class="drop-caption">Déposer ou cliquer</span>
+    </button>
+  </div>
+  <div class="feedback" id="feedback" data-state="neutral"><div class="msg" role="status" aria-live="polite"><strong id="feedback-title">À vous de jouer !</strong><p id="feedback-text">Repérez qui est mis en cause ou qui cherche à faire valoir ses droits.</p></div><button id="next" class="next" type="button" hidden>Dossier suivant</button></div>
+  <p class="footer">Un point par bonne réponse au premier essai. En cas d’erreur, vous pouvez réessayer. Les situations sont fictives ; le classement ne confirme pas une prise en charge par l’assurance.</p>
+</section>
+<section class="result" id="result" hidden tabindex="-1">
+  <div class="result-icon" aria-hidden="true">✓</div><h2>Tous les dossiers sont classés !</h2><div class="bigscore" id="final-score"></div><p class="resultdesc" id="final-desc"></p>
+  <div class="recap"><div class="defense"><h3>Défense</h3><p>Le professionnel fait face à une réclamation ou à une mise en cause.</p></div><div class="recours"><h3>Recours</h3><p>Le professionnel demande le respect de ses droits ou la réparation d’un préjudice.</p></div></div>
+  <p>Un litige est un différend. La défense et le recours sont deux manières de faire face à un litige.</p>
+  <button type="button" class="primary" id="again">Rejouer les dossiers</button>
+</section>
+</main>
+<script>
+"use strict";
+const cases=[
+{title:"Facture impayée",text:"Un plombier réclame le paiement d’une facture impayée à son client.",kind:"recours",why:"Le plombier prend l’initiative de faire valoir son droit au paiement."},
+{title:"Réparation contestée",text:"Un client accuse un garagiste d’avoir mal réparé son véhicule.",kind:"defense",why:"Le garagiste est mis en cause par son client et doit défendre sa position."},
+{title:"Matériel non conforme",text:"Un restaurateur reçoit du matériel non conforme à sa commande et demande son remplacement.",kind:"recours",why:"Le restaurateur cherche à obtenir le respect des engagements de son fournisseur."},
+{title:"Licenciement contesté",text:"Un ancien salarié conteste son licenciement devant les prud’hommes.",kind:"defense",why:"L’employeur est mis en cause et doit défendre sa position face à la contestation."},
+{title:"Augmentation de loyer",text:"Une commerçante conteste une augmentation de loyer qu’elle estime injustifiée.",kind:"recours",why:"La commerçante prend l’initiative de faire valoir ses droits concernant son bail."},
+{title:"Malfaçons",text:"Un client reproche à un électricien des malfaçons dans son installation.",kind:"defense",why:"L’électricien fait l’objet d’une réclamation et doit répondre à la mise en cause."},
+{title:"Commande non livrée",text:"Un coiffeur exige le remboursement d’un acompte versé à un fournisseur qui n’a jamais livré sa commande.",kind:"recours",why:"Le coiffeur demande à récupérer la somme qu’il estime lui être due."},
+{title:"Facture contestée",text:"Un fournisseur réclame à un boulanger le paiement d’une facture que celui-ci conteste.",kind:"defense",why:"Le fournisseur formule la demande. Le boulanger doit défendre sa position."},
+{title:"Local endommagé",text:"Un artisan demande réparation à une entreprise voisine dont les travaux ont endommagé son local.",kind:"recours",why:"L’artisan prend l’initiative de demander réparation de son préjudice."},
+{title:"Bail commercial",text:"Un propriétaire accuse un commerçant de ne pas respecter les clauses de son bail commercial.",kind:"defense",why:"Le commerçant doit répondre aux accusations de son propriétaire."},
+{title:"Engagements non respectés",text:"Un consultant réclame une indemnisation à un prestataire qui n’a pas respecté ses engagements contractuels.",kind:"recours",why:"Le consultant cherche à faire valoir ses droits et à obtenir une indemnisation."},
+{title:"Concurrence déloyale",text:"Un concurrent accuse une entreprise de concurrence déloyale et engage une action contre elle.",kind:"defense",why:"L’entreprise fait l’objet d’une action adverse et doit se défendre."}
+];
+const $=id=>document.getElementById(id), zones=[...document.querySelectorAll(".zone")], card=$("dossier");
+let order=[],index=0,score=0,attempts=0,solved=false,drag=null;
+const label=k=>k==="defense"?"Défense":"Recours";
+function reset(){
+  endDrag(); order=cases.slice();
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  index=score=0;$("result").hidden=true;$("game").hidden=false;render();
+}
+function progress(done){
+ $("score").textContent=score+"/"+cases.length;
+ $("fill").style.width=(done/cases.length*100)+"%";
+ document.querySelector(".track").setAttribute("aria-valuenow",done);
+ $("treated").textContent=done+" traité"+(done>1?"s":"");
+}
+function render(){
+ attempts=0;solved=false;const c=order[index];$("counter").textContent="Dossier "+(index+1)+" sur "+cases.length;
+ $("case-number").textContent="DOSSIER CLIENT "+String(index+1).padStart(2,"0");$("case-title").textContent=c.title;$("case-text").textContent=c.text;
+ $("feedback").dataset.state="neutral";$("feedback-title").textContent="À vous de jouer !";$("feedback-text").textContent="Repérez qui est mis en cause ou qui cherche à faire valoir ses droits.";
+ $("next").hidden=true;zones.forEach(z=>{z.disabled=false;z.classList.remove("correct","over")});progress(index);
+}
+function choose(kind){
+ if(solved)return;const c=order[index];attempts++;
+ if(kind!==c.kind){$("feedback").dataset.state="retry";$("feedback-title").textContent="Pas tout à fait…";$("feedback-text").textContent="Qui formule la demande dans cette situation ? Relisez le dossier et essayez l’autre catégorie.";return}
+ solved=true;if(attempts===1)score++;
+ $("feedback").dataset.state="ok";$("feedback-title").textContent=(attempts===1?"Bien joué ! ":"C’est la bonne catégorie. ")+label(kind);
+ $("feedback-text").textContent=c.why;
+ zones.forEach(z=>{z.disabled=true;z.classList.toggle("correct",z.dataset.kind===kind)});
+ $("next").textContent=index===cases.length-1?"Voir mon résultat":"Dossier suivant";$("next").hidden=false;progress(index+1);$("next").focus({preventScroll:true});
+}
+function next(){
+ if(!solved)return;
+ if(++index<cases.length){render();zones[0].focus({preventScroll:true});return}
+ $("game").hidden=true;$("result").hidden=false;$("final-score").textContent=score+" / "+cases.length;
+ $("final-desc").textContent=score===cases.length?"Excellent ! Vous avez classé chaque dossier correctement du premier coup.":score+" dossier"+(score!==1?"s":"")+" correctement classé"+(score!==1?"s":"")+" du premier coup. Vous pouvez rejouer pour consolider vos acquis.";
+ $("result").focus({preventScroll:true});
+}
+function zoneAt(x,y){return zones.find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
+function endDrag(){if(!drag)return;drag.ghost?.remove();card.classList.remove("dragging");zones.forEach(z=>z.classList.remove("over"));if(card.hasPointerCapture?.(drag.id))card.releasePointerCapture(drag.id);drag=null}
+card.addEventListener("pointerdown",e=>{if(solved||drag||e.button!==0)return;e.preventDefault();const r=card.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,ghost:null};card.setPointerCapture(e.pointerId)});
+card.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;if(!drag.ghost){const ghost=card.cloneNode(true);ghost.removeAttribute("id");ghost.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));ghost.classList.add("ghost");ghost.setAttribute("aria-hidden","true");ghost.style.width=Math.min(card.getBoundingClientRect().width,310)+"px";document.body.append(ghost);drag.ghost=ghost;card.classList.add("dragging")};let g=drag.ghost;g.style.left=(e.clientX-Math.min(drag.dx,g.offsetWidth/2))+"px";g.style.top=(e.clientY-Math.min(drag.dy,g.offsetHeight/2))+"px";const target=zoneAt(e.clientX,e.clientY);zones.forEach(z=>z.classList.toggle("over",z===target))});
+card.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const target=drag.ghost?zoneAt(e.clientX,e.clientY):null;endDrag();if(target)choose(target.dataset.kind)});
+card.addEventListener("pointercancel",e=>{if(drag&&drag.id===e.pointerId)endDrag()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")endDrag()});
+zones.forEach(z=>z.addEventListener("click",()=>choose(z.dataset.kind)));$("next").addEventListener("click",next);$("restart").addEventListener("click",reset);$("again").addEventListener("click",reset);reset();
+</script>
+</body>
+</html>
